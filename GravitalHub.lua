@@ -120,7 +120,7 @@ end
 local GRAVITAL_ICON = "rbxassetid://70546154935237"
 -- Download the transparent icon atlas from this repository and cache it locally.
 local ICON_ATLAS_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/icons/atlas.b64"
-local ICON_ATLAS_PATH = "GravitalHub/icons.png"
+local ICON_ATLAS_PATH = "GravitalHubIcons.png"
 local iconAsset
 local function decodeBase64(data)
  local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -143,9 +143,6 @@ local function loadIconAtlas()
    local encoded = game:HttpGet(ICON_ATLAS_URL)
    local bytes = decodeBase64(encoded)
    if #bytes < 100 then error("Icon atlas download failed") end
-   if not isfolder or not isfolder("GravitalHub") then
-    if makefolder then makefolder("GravitalHub") end
-   end
    writefile(ICON_ATLAS_PATH, bytes)
   end
   return (getcustomasset or getsynasset)(ICON_ATLAS_PATH)
@@ -156,11 +153,11 @@ local function loadIconAtlas()
 end
 iconAsset = loadIconAtlas()
 local ICON_CELLS = {
- Home = Vector2.new(0, 0), Settings = Vector2.new(72, 0),
- Player = Vector2.new(144, 0), Visual = Vector2.new(0, 72),
- Effects = Vector2.new(72, 72), Close = Vector2.new(144, 72),
- Minimize = Vector2.new(0, 144), Search = Vector2.new(72, 144),
- Reset = Vector2.new(144, 144)
+ Home = Vector2.new(8, 8), Settings = Vector2.new(80, 8),
+ Player = Vector2.new(152, 8), Visual = Vector2.new(8, 80),
+ Effects = Vector2.new(80, 80), Close = Vector2.new(152, 80),
+ Minimize = Vector2.new(8, 152), Search = Vector2.new(80, 152),
+ Reset = Vector2.new(152, 152)
 }
 local function addAtlasIcon(parent, name, x, y, size, z)
  if not iconAsset then return nil end
