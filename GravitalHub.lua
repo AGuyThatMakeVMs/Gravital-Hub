@@ -20,12 +20,12 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 end
 
 local W, H = 540, 350
-local BG = Color3.fromRGB(39, 31, 55)
-local CARD = Color3.fromRGB(43, 36, 58)
-local TEXT = Color3.fromRGB(244, 239, 255)
-local MUTED = Color3.fromRGB(169, 157, 190)
-local VIOLET = Color3.fromRGB(133, 91, 207)
-local ON = Color3.fromRGB(112, 72, 183)
+local BG = Color3.fromRGB(235, 228, 246)
+local CARD = Color3.fromRGB(249, 246, 253)
+local TEXT = Color3.fromRGB(53, 40, 73)
+local MUTED = Color3.fromRGB(119, 101, 145)
+local VIOLET = Color3.fromRGB(143, 102, 204)
+local ON = Color3.fromRGB(119, 79, 183)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,14 +86,14 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(24, 21, 32), BackgroundTransparency = 0.025, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(239, 233, 247), BackgroundTransparency = 0.025, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(39, 33, 51)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(29, 25, 39)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(21, 19, 29)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 247, 253)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(241, 234, 249)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(231, 221, 243)),
 })}, panel)
 
 -- nebulae and stars
@@ -113,51 +113,9 @@ for i = 1, 14 do
 	star.BackgroundTransparency = random:NextNumber(0.35, 0.7)
 end
 
--- Gravital Hub logo hosted in this GitHub repository.
--- Download as base64, decode to PNG, then load through the executor's custom asset API.
-local GRAVITAL_LOGO_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/icons/gravital-logo.b64"
-local GRAVITAL_LOGO_PATH = "GravitalHubLogo.png"
-local GRAVITAL_ICON = "rbxassetid://70546154935237"
-
-local function decodeBase64(data)
-	local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-	local values = {}
-	for i = 1, #alphabet do values[alphabet:sub(i, i)] = i - 1 end
-	local output, buffer, bits = {}, 0, 0
-	for char in data:gmatch("[A-Za-z0-9+/]") do
-		local value = values[char]
-		if value then
-			buffer = buffer * 64 + value
-			bits = bits + 6
-			if bits >= 8 then
-				bits = bits - 8
-				local byte = math.floor(buffer / (2 ^ bits)) % 256
-				output[#output + 1] = string.char(byte)
-				buffer = buffer % (2 ^ bits)
-			end
-		end
-	end
-	return table.concat(output)
-end
-
-local function resolveGravitalLogo()
-	local canLoad = type(writefile) == "function"
-		and (type(getcustomasset) == "function" or type(getsynasset) == "function")
-		and type(game.HttpGet) == "function"
-	if canLoad then
-		local ok, asset = pcall(function()
-			local encoded = game:HttpGet(GRAVITAL_LOGO_URL)
-			local png = decodeBase64(encoded)
-			assert(#png > 100, "logo PNG download was empty")
-			writefile(GRAVITAL_LOGO_PATH, png)
-			return (getcustomasset or getsynasset)(GRAVITAL_LOGO_PATH)
-		end)
-		if ok and type(asset) == "string" then return asset end
-	end
-	return GRAVITAL_ICON
-end
-
-local GRAVITAL_LOGO_ASSET = resolveGravitalLogo()
+-- Use the original Gravital Hub logo asset supplied by the user.
+-- This avoids the rough generated/constructed PNG version.
+local GRAVITAL_LOGO_ASSET = "rbxassetid://70546154935237"
 local function addGravitalIcon(parent, x, y, size, zIndex)
 	return make("ImageLabel", {
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
@@ -166,21 +124,21 @@ local function addGravitalIcon(parent, x, y, size, zIndex)
 	}, parent)
 end
 
-local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(43, 33, 60))
+local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(226, 214, 241))
 header.BackgroundTransparency = 0.02
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(75, 53, 111), Color3.fromRGB(38, 30, 52))}, header)
+	Color3.fromRGB(166, 130, 211), Color3.fromRGB(222, 207, 239))}, header)
 header.Active = true
 local headerTitle = label(header, "GRAVITAL HUB", 18, 0, 280, 48, 19, white)
 headerTitle.TextStrokeTransparency = 0.82
-local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(67, 55, 83))
+local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(167, 146, 192))
 minimizeBtn.Text = ""
 minimizeBtn.TextTransparency = 1
 minimizeBtn.TextColor3 = Color3.fromRGB(245, 239, 255)
 corner(minimizeBtn, 10)
 stroke(minimizeBtn, Color3.fromRGB(255, 255, 255), 0.24)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
-	Color3.fromRGB(94, 77, 115), Color3.fromRGB(54, 43, 69))}, minimizeBtn)
+	Color3.fromRGB(187, 165, 211), Color3.fromRGB(143, 118, 174))}, minimizeBtn)
 -- Chevron drawn with UI frames so it renders consistently on mobile fonts.
 local chevronLeft = make("Frame", {Position = UDim2.fromOffset(9, 14), Size = UDim2.fromOffset(9, 2.5),
 	Rotation = 45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, minimizeBtn)
@@ -188,14 +146,14 @@ corner(chevronLeft, 2)
 local chevronRight = make("Frame", {Position = UDim2.fromOffset(15, 14), Size = UDim2.fromOffset(9, 2.5),
 	Rotation = -45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, minimizeBtn)
 corner(chevronRight, 2)
-local closeBtn = button(header, "", W - 40, 8, 32, 32, Color3.fromRGB(67, 55, 83))
+local closeBtn = button(header, "", W - 40, 8, 32, 32, Color3.fromRGB(167, 146, 192))
 closeBtn.Text = ""
 closeBtn.TextTransparency = 1
 closeBtn.TextColor3 = Color3.fromRGB(245, 239, 255)
 corner(closeBtn, 10)
 stroke(closeBtn, Color3.fromRGB(255, 255, 255), 0.24)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
-	Color3.fromRGB(94, 77, 115), Color3.fromRGB(54, 43, 69))}, closeBtn)
+	Color3.fromRGB(187, 165, 211), Color3.fromRGB(143, 118, 174))}, closeBtn)
 local closeLineA = make("Frame", {Position = UDim2.fromOffset(9, 15), Size = UDim2.fromOffset(14, 2.5),
 	Rotation = 45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, closeBtn)
 corner(closeLineA, 2)
@@ -205,7 +163,7 @@ corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(31, 27, 40), 12)
+local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(245, 239, 250), 12)
 sidebar.BackgroundTransparency = 0.10
 stroke(sidebar, Color3.fromRGB(139, 119, 166), 0.78)
 
@@ -537,7 +495,7 @@ action(tabConfig, "Hub Size: 100%", function(b)
 end)
 
 -- Ping and FPS
-local hud = frame(gui, 0, 0, 118, 22, Color3.fromRGB(34, 29, 44), 7)
+local hud = frame(gui, 0, 0, 118, 22, Color3.fromRGB(245, 239, 251), 7)
 hud.AnchorPoint = Vector2.new(0.5, 0.5)
 hud.Position = UDim2.new(1, -64, 0, 18)
 hud.Active = true
@@ -571,18 +529,18 @@ end)
 
 -- Open, close and drag -----------------------------------
 local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 42, 0.5, 0),
-	Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(49, 39, 65),
+	Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(145, 111, 194),
 	Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20}, gui)
 make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
 	Color3.fromRGB(76, 60, 101), Color3.fromRGB(35, 29, 47))}, openBtn)
 corner(openBtn, 9)
 stroke(openBtn, Color3.fromRGB(160, 127, 205), 0.12)
-make("UIStroke", {Color = Color3.fromRGB(133, 91, 207), Thickness = 3, Transparency = 0.72}, openBtn)
+make("UIStroke", {Color = Color3.fromRGB(143, 102, 204), Thickness = 3, Transparency = 0.72}, openBtn)
 addGravitalIcon(openBtn, 7, 7, 44, 21)
 local openGlow = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(1.18, 1.18), BackgroundTransparency = 1, ZIndex = 19}, openBtn)
 corner(openGlow, 16)
-stroke(openGlow, Color3.fromRGB(133, 91, 207), 0.68)
+stroke(openGlow, Color3.fromRGB(143, 102, 204), 0.68)
 openBtn.MouseEnter:Connect(function()
 	tween(openBtn, 0.18, {Rotation = 4, Size = UDim2.fromOffset(62, 62)})
 end)
@@ -663,7 +621,7 @@ minimizeBtn.MouseEnter:Connect(function()
 	tween(minimizeBtn, 0.16, {BackgroundColor3 = Color3.fromRGB(93, 75, 115), Rotation = -5})
 end)
 minimizeBtn.MouseLeave:Connect(function()
-	tween(minimizeBtn, 0.18, {BackgroundColor3 = Color3.fromRGB(67, 55, 83), Rotation = 0})
+	tween(minimizeBtn, 0.18, {BackgroundColor3 = Color3.fromRGB(167, 146, 192), Rotation = 0})
 end)
 minimizeBtn.Activated:Connect(function()
 	tween(minimizeBtn, 0.10, {Rotation = -18, Size = UDim2.fromOffset(29, 29)})
@@ -736,7 +694,7 @@ local flying, flySpeed = false, 60
 local flyObjects = {}
 local goUp, goDown = false, false
 
-local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(29, 25, 38), 14)
+local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(246, 241, 251), 14)
 flyWindow.BackgroundTransparency = 0.12
 flyWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 flyWindow.Position = UDim2.new(1, -116, 0.45, 0)
@@ -744,7 +702,7 @@ flyWindow.Active = true
 flyWindow.Visible = false
 stroke(flyWindow, VIOLET)
 local flyScale = make("UIScale", {}, flyWindow)
-local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(42, 34, 55), 14)
+local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(230, 218, 243), 14)
 flyHeader.BackgroundTransparency = 1
 flyHeader.Active = true
 label(flyHeader, "Fly", 14, 0, 100, 36, 16)
@@ -909,8 +867,8 @@ connect(UIS.InputBegan, function(input, processed)
 	end
 end)
 
--- Fixed light-violet palette ---------------------------------
--- Gravital Hub keeps one consistent light-purple visual identity.
+-- Light lavender palette -------------------------------------
+-- Soft lavender surfaces, readable dark text, and violet accents.
 
 local function keepOnScreen()
 	local view = getViewportSize()
