@@ -317,6 +317,7 @@ local tabPlayer = newTab("Player", 2)
 local tabVisual = newTab("Visual", 3)
 local tabEffects = newTab("Effects", 4)
 local tabConfig = newTab("Settings", 5)
+local tabScripts = newTab("Scripts", 6)
 
 
 -- Page identity cards: clear hierarchy and a consistent premium dashboard feel.
@@ -341,6 +342,80 @@ pageIntro(tabPlayer, "Player", "Movement and character controls", "PLAYER")
 pageIntro(tabVisual, "Visual", "Camera and world appearance", "DISPLAY")
 pageIntro(tabEffects, "Effects", "Personal visual atmosphere", "FX")
 pageIntro(tabConfig, "Settings", "Hub preferences and shortcuts", "SYSTEM")
+pageIntro(tabScripts, "Scripts", "Your saved script collection", "LIBRARY")
+
+-- Script library ------------------------------------------------
+local SCRIPT_REGISTRY_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/Scripts/manifest.lua"
+local SCRIPT_RAW_BASE = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/"
+local scriptStatusCard = row(tabScripts, 46)
+local scriptStatusLabel = label(scriptStatusCard, "Loading script library...", 14, 0, 418, 46, 11, MUTED)
+local scriptRows = {}
+
+local function clearScriptRows()
+	for _, item in ipairs(scriptRows) do
+		if item and item.Parent then item:Destroy() end
+	end
+	table.clear(scriptRows)
+end
+
+local function refreshScripts()
+	clearScriptRows()
+	scriptStatusLabel.Text = "Loading script library..."
+	task.spawn(function()
+		local ok, entries = pcall(function()
+			assert(type(loadstring) == "function", "This executor does not support loadstring.")
+			local registrySource = game:HttpGet(SCRIPT_REGISTRY_URL)
+			local registryChunk = assert(loadstring(registrySource))
+			local result = registryChunk()
+			assert(type(result) == "table", "Invalid script registry.")
+			return result
+		end)
+		if not ok then
+			scriptStatusLabel.Text = "Could not load Scripts/manifest.lua"
+			return
+		end
+		local count = 0
+		for _, entry in ipairs(entries) do
+			if type(entry) == "table" and type(entry.name) == "string"
+				and type(entry.file) == "string" and entry.file:match("^Scripts/[%w%._%-/]+%.lua$") then
+				count += 1
+				local card = row(tabScripts, 46)
+				table.insert(scriptRows, card)
+				local runButton = button(card, entry.name, 6, 6, 434, 34, Color3.fromRGB(107, 91, 132))
+				runButton.TextColor3 = ON
+				stroke(runButton, Color3.fromRGB(174, 150, 199), 0.42)
+				runButton.Activated:Connect(function()
+					runButton.Text = "Loading..."
+					task.spawn(function()
+						local fetched, source = pcall(function()
+							return game:HttpGet(SCRIPT_RAW_BASE .. entry.file)
+						end)
+						if not fetched then
+							runButton.Text = "Download failed: " .. entry.name
+							return
+						end
+						local compiled, chunk = pcall(function()
+							return assert(loadstring(source))
+						end)
+						if not compiled then
+							runButton.Text = "Compile failed: " .. entry.name
+							return
+						end
+						local ran, err = pcall(chunk)
+						runButton.Text = ran and ("Executed: " .. entry.name) or ("Error: " .. entry.name)
+						if not ran then warn("[Gravital Hub] " .. tostring(err)) end
+					end)
+				end)
+			end
+		end
+		scriptStatusLabel.Text = count == 0 and "No scripts added yet. Send a script to add it here." or (tostring(count) .. " script(s) available.")
+	end)
+end
+
+action(tabScripts, "Refresh Script List", refreshScripts)
+local scriptNotice = row(tabScripts, 44)
+label(scriptNotice, "Only run scripts you trust. Remote scripts can change at any time.", 12, 0, 422, 44, 10, MUTED)
+refreshScripts()
 
 -- Home
 local welcome = row(tabHome, 96)
