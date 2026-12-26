@@ -20,12 +20,12 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 end
 
 local W, H = 540, 350
-local BG = Color3.fromRGB(235, 228, 246)
-local CARD = Color3.fromRGB(249, 246, 253)
-local TEXT = Color3.fromRGB(53, 40, 73)
-local MUTED = Color3.fromRGB(119, 101, 145)
-local VIOLET = Color3.fromRGB(143, 102, 204)
-local ON = Color3.fromRGB(119, 79, 183)
+local BG = Color3.fromRGB(239, 234, 247)
+local CARD = Color3.fromRGB(255, 253, 255)
+local TEXT = Color3.fromRGB(55, 43, 72)
+local MUTED = Color3.fromRGB(119, 108, 137)
+local VIOLET = Color3.fromRGB(153, 113, 211)
+local ON = Color3.fromRGB(132, 88, 194)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,32 +86,17 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(239, 233, 247), BackgroundTransparency = 0.025, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(249, 246, 252), BackgroundTransparency = 0.015, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 247, 253)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(241, 234, 249)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(231, 221, 243)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 254, 255)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(249, 245, 253)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(241, 234, 249)),
 })}, panel)
 
--- nebulae and stars
-for _, n in ipairs({{430, 60, Color3.fromRGB(92, 65, 132)}, {170, 320, Color3.fromRGB(69, 54, 101)}}) do
-	for i = 1, 6 do
-		local d = i * 36
-		local glow = frame(panel, n[1], n[2], d, d, n[3], d)
-		glow.AnchorPoint = Vector2.new(0.5, 0.5)
-		glow.BackgroundTransparency = 0.96
-	end
-end
-local random = Random.new()
--- Poucas estrelas estáticas: reduz objetos e animações para aliviar o celular.
-for i = 1, 14 do
-	local s = random:NextInteger(1, 2)
-	local star = frame(panel, random:NextInteger(0, W), random:NextInteger(0, H), s, s, white, s)
-	star.BackgroundTransparency = random:NextNumber(0.35, 0.7)
-end
+-- Clean surface: no decorative particle layers, keeping the interface lighter and cheaper to render.
 
 -- Use the original Gravital Hub logo asset supplied by the user.
 -- This avoids the rough generated/constructed PNG version.
@@ -124,13 +109,15 @@ local function addGravitalIcon(parent, x, y, size, zIndex)
 	}, parent)
 end
 
-local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(226, 214, 241))
-header.BackgroundTransparency = 0.02
+local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(239, 230, 249))
+header.BackgroundTransparency = 0
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(166, 130, 211), Color3.fromRGB(222, 207, 239))}, header)
+	Color3.fromRGB(250, 246, 255), Color3.fromRGB(231, 219, 246))}, header)
 header.Active = true
-local headerTitle = label(header, "GRAVITAL HUB", 18, 0, 280, 48, 19, white)
-headerTitle.TextStrokeTransparency = 0.82
+local headerTitle = label(header, "GRAVITAL HUB", 18, 0, 280, 48, 19, TEXT)
+headerTitle.TextStrokeTransparency = 1
+local headerRule = frame(header, 0, 46, W, 2, VIOLET, 0)
+headerRule.BackgroundTransparency = 0.45
 local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(167, 146, 192))
 minimizeBtn.Text = ""
 minimizeBtn.TextTransparency = 1
@@ -163,15 +150,13 @@ corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(245, 239, 250), 12)
-sidebar.BackgroundTransparency = 0.10
-stroke(sidebar, Color3.fromRGB(139, 119, 166), 0.78)
+local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(247, 243, 251), 12)
+sidebar.BackgroundTransparency = 0.02
+stroke(sidebar, Color3.fromRGB(190, 174, 211), 0.58)
 
-local highlight = frame(panel, 16, 66, 104, 38, VIOLET, 9)
-make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(105, 76, 155), Color3.fromRGB(70, 49, 106))}, highlight)
-stroke(highlight, Color3.fromRGB(255, 255, 255), 0.65)
-frame(highlight, 6, 10, 3, 18, white, 2)
+local highlight = frame(panel, 16, 66, 104, 38, Color3.fromRGB(230, 216, 248), 9)
+stroke(highlight, Color3.fromRGB(177, 145, 215), 0.55)
+frame(highlight, 6, 10, 3, 18, VIOLET, 2)
 
 local current
 local function selectTab(name)
@@ -179,7 +164,7 @@ local function selectTab(name)
 	current = name
 	for n, page in pairs(pages) do
 		page.Visible = n == name
-		tween(tabButtons[n].button, 0.2, {TextColor3 = n == name and TEXT or MUTED})
+		tween(tabButtons[n].button, 0.2, {TextColor3 = n == name and ON or MUTED})
 	end
 	tween(highlight, 0.3, {Position = UDim2.fromOffset(16, tabButtons[name].y)}, Enum.EasingStyle.Back)
 	pages[name].Position = UDim2.fromOffset(160, 56)
@@ -217,7 +202,7 @@ local function row(page, h)
 	local f = frame(page, 0, 0, 388, h, CARD)
 	f.BackgroundTransparency = 0.015
 	f.LayoutOrder = #page:GetChildren()
-	stroke(f, Color3.fromRGB(139, 119, 166), 0.78)
+	stroke(f, Color3.fromRGB(196, 184, 211), 0.62)
 	return f
 end
 
@@ -228,6 +213,7 @@ local function toggle(page, name, apply)
 	local function set(v)
 		on = v
 		b.Text = on and "ON" or "OFF"
+		b.TextColor3 = on and white or MUTED
 		tween(b, 0.2, {BackgroundColor3 = on and ON or BG})
 		apply(on)
 	end
@@ -314,18 +300,21 @@ local tabEffects = newTab("Effects", 4)
 local tabConfig = newTab("Settings", 5)
 
 -- Home
-local welcome = row(tabHome, 76)
-label(welcome, "WELCOME BACK", 16, 12, 350, 18, 11, MUTED)
-label(welcome, player.DisplayName, 16, 32, 350, 28, 21, TEXT)
-label(welcome, "Your control center", 16, 57, 350, 14, 10, MUTED)
+local welcome = row(tabHome, 88)
+welcome.BackgroundColor3 = Color3.fromRGB(246, 239, 253)
+local welcomeAccent = frame(welcome, 0, 0, 5, 88, VIOLET, 3)
+label(welcome, "WELCOME TO YOUR HUB", 17, 10, 350, 17, 10, MUTED)
+label(welcome, player.DisplayName, 17, 29, 350, 29, 22, TEXT)
+label(welcome, "Your game control center", 17, 60, 350, 16, 11, MUTED)
 local statValues = {}
 local statRow = row(tabHome, 66)
 statRow.BackgroundTransparency = 1
 for i, name in ipairs({"FPS", "Ping", "Players", "Session"}) do
 	local box = frame(statRow, (i - 1) * 98, 0, 94, 66, CARD)
-	box.BackgroundTransparency = 0.25
-	label(box, name, 0, 8, 94, 18, 12, MUTED, Enum.TextXAlignment.Center)
-	statValues[name] = label(box, "--", 0, 30, 94, 28, 18, TEXT, Enum.TextXAlignment.Center)
+	box.BackgroundTransparency = 0
+	stroke(box, Color3.fromRGB(213, 202, 226), 0.72)
+	label(box, name, 0, 8, 94, 18, 11, MUTED, Enum.TextXAlignment.Center)
+	statValues[name] = label(box, "--", 0, 30, 94, 28, 18, ON, Enum.TextXAlignment.Center)
 end
 local credit = row(tabHome, 40)
 label(credit, "Gravital Hub by Slap_BroBR", 0, 0, 388, 40, 13, MUTED, Enum.TextXAlignment.Center)
@@ -484,7 +473,7 @@ connect(RunService.Heartbeat, function()
 end)
 
 -- Settings: hub size
-local sizes = {1, 0.85, 0.7}
+local sizes = {1, 0.9, 0.8}
 local sizeIndex, userScale = 1, 1
 local resizeHub -- set after the window code
 action(tabConfig, "Hub Size: 100%", function(b)
@@ -528,24 +517,23 @@ connect(RunService.RenderStepped, function(dt)
 end)
 
 -- Open, close and drag -----------------------------------
-local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 42, 0.5, 0),
-	Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(145, 111, 194),
+local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 38, 0.5, 0),
+	Size = UDim2.fromOffset(54, 54), BackgroundColor3 = Color3.fromRGB(237, 226, 250),
 	Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20}, gui)
 make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
-	Color3.fromRGB(76, 60, 101), Color3.fromRGB(35, 29, 47))}, openBtn)
-corner(openBtn, 9)
-stroke(openBtn, Color3.fromRGB(160, 127, 205), 0.12)
-make("UIStroke", {Color = Color3.fromRGB(143, 102, 204), Thickness = 3, Transparency = 0.72}, openBtn)
-addGravitalIcon(openBtn, 7, 7, 44, 21)
+	Color3.fromRGB(255, 252, 255), Color3.fromRGB(224, 207, 245))}, openBtn)
+corner(openBtn, 10)
+stroke(openBtn, Color3.fromRGB(155, 117, 205), 0.08)
+addGravitalIcon(openBtn, 6, 6, 42, 21)
 local openGlow = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(1.18, 1.18), BackgroundTransparency = 1, ZIndex = 19}, openBtn)
 corner(openGlow, 16)
 stroke(openGlow, Color3.fromRGB(143, 102, 204), 0.68)
 openBtn.MouseEnter:Connect(function()
-	tween(openBtn, 0.18, {Rotation = 4, Size = UDim2.fromOffset(62, 62)})
+	tween(openBtn, 0.18, {Rotation = 3, Size = UDim2.fromOffset(57, 57)})
 end)
 openBtn.MouseLeave:Connect(function()
-	tween(openBtn, 0.18, {Rotation = 0, Size = UDim2.fromOffset(58, 58)})
+	tween(openBtn, 0.18, {Rotation = 0, Size = UDim2.fromOffset(54, 54)})
 end)
 
 local openScale = make("UIScale", {}, openBtn)
@@ -641,7 +629,7 @@ end)
 local function fit()
 	local screen = getViewportSize()
 	if screen.X <= 0 or screen.Y <= 0 then return end
-	fitScale = math.clamp(math.min(1, (screen.Y - 16) / H, (screen.X - 16) / W) * userScale, 0.35, 1)
+	fitScale = math.clamp(math.min(1, (screen.Y - 24) / H, (screen.X - 24) / W) * userScale, 0.42, 1)
 	restPosition = UDim2.fromScale(0.5, 0.5)
 	if isOpen then
 		scale.Scale = fitScale
@@ -654,8 +642,15 @@ resizeHub = function()
 	panel.Position = position
 	tween(scale, 0.25, {Scale = fitScale}, Enum.EasingStyle.Back)
 end
-connect(workspace:GetPropertyChangedSignal("CurrentCamera"), fit)
-if workspace.CurrentCamera then connect(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), fit) end
+local cameraViewportConnection
+local function bindCameraViewport()
+	if cameraViewportConnection then cameraViewportConnection:Disconnect() end
+	local activeCamera = workspace.CurrentCamera
+	if activeCamera then cameraViewportConnection = activeCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
+	fit()
+end
+connect(workspace:GetPropertyChangedSignal("CurrentCamera"), bindCameraViewport)
+bindCameraViewport()
 
 local function onCharacter(char)
 	if not char:WaitForChild("Humanoid", 10) then return end
@@ -694,7 +689,7 @@ local flying, flySpeed = false, 60
 local flyObjects = {}
 local goUp, goDown = false, false
 
-local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(246, 241, 251), 14)
+local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(252, 249, 255), 14)
 flyWindow.BackgroundTransparency = 0.12
 flyWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 flyWindow.Position = UDim2.new(1, -116, 0.45, 0)
@@ -702,7 +697,7 @@ flyWindow.Active = true
 flyWindow.Visible = false
 stroke(flyWindow, VIOLET)
 local flyScale = make("UIScale", {}, flyWindow)
-local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(230, 218, 243), 14)
+local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(239, 229, 249), 14)
 flyHeader.BackgroundTransparency = 1
 flyHeader.Active = true
 label(flyHeader, "Fly", 14, 0, 100, 36, 16)
