@@ -86,14 +86,14 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(220, 207, 244), BackgroundTransparency = 0.10, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(226, 215, 246), BackgroundTransparency = 0.035, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(246, 240, 255)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(222, 207, 247)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 166, 229)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(247, 243, 255)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(226, 213, 249)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(204, 183, 237)),
 })}, panel)
 
 -- nebulae and stars
@@ -135,18 +135,35 @@ header.Active = true
 addGravitalIcon(header, 13, 7, 34, 3)
 local headerTitle = label(header, "Gravital Hub", 55, 0, 260, 48, 20, white)
 headerTitle.TextStrokeTransparency = 0.82
-local minimizeBtn = button(header, "⌄", W - 76, 8, 32, 32, Color3.fromRGB(207, 184, 244))
-minimizeBtn.TextSize = 21
+local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(207, 184, 244))
+minimizeBtn.Text = ""
+minimizeBtn.TextTransparency = 1
 minimizeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
 corner(minimizeBtn, 10)
-stroke(minimizeBtn, Color3.fromRGB(255, 255, 255), 0.32)
+stroke(minimizeBtn, Color3.fromRGB(255, 255, 255), 0.24)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
-	Color3.fromRGB(245, 237, 255), Color3.fromRGB(177, 145, 222))}, minimizeBtn)
-local closeBtn = button(header, "×", W - 40, 8, 32, 32, Color3.fromRGB(207, 184, 244))
-closeBtn.TextSize = 19
+	Color3.fromRGB(250, 245, 255), Color3.fromRGB(177, 145, 222))}, minimizeBtn)
+-- Chevron drawn with UI frames so it renders consistently on mobile fonts.
+local chevronLeft = make("Frame", {Position = UDim2.fromOffset(9, 14), Size = UDim2.fromOffset(9, 2.5),
+	Rotation = 45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, minimizeBtn)
+corner(chevronLeft, 2)
+local chevronRight = make("Frame", {Position = UDim2.fromOffset(15, 14), Size = UDim2.fromOffset(9, 2.5),
+	Rotation = -45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, minimizeBtn)
+corner(chevronRight, 2)
+local closeBtn = button(header, "", W - 40, 8, 32, 32, Color3.fromRGB(207, 184, 244))
+closeBtn.Text = ""
+closeBtn.TextTransparency = 1
 closeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
 corner(closeBtn, 10)
-stroke(closeBtn, Color3.fromRGB(255, 255, 255), 0.32)
+stroke(closeBtn, Color3.fromRGB(255, 255, 255), 0.24)
+make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
+	Color3.fromRGB(250, 245, 255), Color3.fromRGB(177, 145, 222))}, closeBtn)
+local closeLineA = make("Frame", {Position = UDim2.fromOffset(9, 15), Size = UDim2.fromOffset(14, 2.5),
+	Rotation = 45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, closeBtn)
+corner(closeLineA, 2)
+local closeLineB = make("Frame", {Position = UDim2.fromOffset(9, 15), Size = UDim2.fromOffset(14, 2.5),
+	Rotation = -45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, closeBtn)
+corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
@@ -202,7 +219,7 @@ local function isPress(input)
 end
 local function row(page, h)
 	local f = frame(page, 0, 0, 388, h, CARD)
-	f.BackgroundTransparency = 0.12
+	f.BackgroundTransparency = 0.055
 	f.LayoutOrder = #page:GetChildren()
 	stroke(f, Color3.fromRGB(255, 255, 255), 0.72)
 	return f
