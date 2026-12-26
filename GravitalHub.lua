@@ -20,12 +20,12 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 end
 
 local W, H = 540, 350
-local BG = Color3.fromRGB(113, 83, 158)
-local CARD = Color3.fromRGB(238, 231, 251)
-local TEXT = Color3.fromRGB(48, 29, 78)
-local MUTED = Color3.fromRGB(111, 88, 145)
-local VIOLET = Color3.fromRGB(151, 108, 225)
-local ON = Color3.fromRGB(126, 78, 207)
+local BG = Color3.fromRGB(39, 31, 55)
+local CARD = Color3.fromRGB(43, 36, 58)
+local TEXT = Color3.fromRGB(244, 239, 255)
+local MUTED = Color3.fromRGB(169, 157, 190)
+local VIOLET = Color3.fromRGB(133, 91, 207)
+local ON = Color3.fromRGB(112, 72, 183)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,18 +86,18 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(226, 215, 246), BackgroundTransparency = 0.035, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(24, 21, 32), BackgroundTransparency = 0.025, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(247, 243, 255)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(226, 213, 249)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(204, 183, 237)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(39, 33, 51)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(29, 25, 39)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(21, 19, 29)),
 })}, panel)
 
 -- nebulae and stars
-for _, n in ipairs({{430, 60, Color3.fromRGB(202, 177, 245)}, {170, 320, Color3.fromRGB(177, 158, 232)}}) do
+for _, n in ipairs({{430, 60, Color3.fromRGB(92, 65, 132)}, {170, 320, Color3.fromRGB(69, 54, 101)}}) do
 	for i = 1, 6 do
 		local d = i * 36
 		local glow = frame(panel, n[1], n[2], d, d, n[3], d)
@@ -115,117 +115,60 @@ end
 
 -- Gravital Hub icon supplied by the user
 local GRAVITAL_ICON = "rbxassetid://70546154935237"
--- Download the transparent icon atlas from this repository and cache it locally.
-local ICON_ATLAS_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/icons/atlas.b64"
-local ICON_ATLAS_PATH = "GravitalHubIcons.png"
-local iconAsset
-local function decodeBase64(data)
- local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
- data = data:gsub("[^" .. chars .. "=]", "")
- return (data:gsub(".", function(x)
-  if x == "=" then return "" end
-  local r, f = "", (chars:find(x, 1, true) or 1) - 1
-  for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and "1" or "0") end
-  return r
- end):gsub("%d%d%d%d%d%d%d%d", function(x)
-  local c = 0
-  for i = 1, 8 do c = c + (x:sub(i,i) == "1" and 2^(8-i) or 0) end
-  return string.char(c)
- end))
-end
-local function loadIconAtlas()
- if not (writefile and (getcustomasset or getsynasset)) then return nil end
- local ok, asset = pcall(function()
-  if not (isfile and isfile(ICON_ATLAS_PATH)) then
-   local encoded = game:HttpGet(ICON_ATLAS_URL)
-   local bytes = decodeBase64(encoded)
-   if #bytes < 100 then error("Icon atlas download failed") end
-   writefile(ICON_ATLAS_PATH, bytes)
-  end
-  return (getcustomasset or getsynasset)(ICON_ATLAS_PATH)
- end)
- if ok then return asset end
- warn("[Gravital Hub] Icon atlas unavailable: " .. tostring(asset))
- return nil
-end
-iconAsset = loadIconAtlas()
-local ICON_CELLS = {
- Home = Vector2.new(8, 8), Settings = Vector2.new(80, 8),
- Player = Vector2.new(152, 8), Visual = Vector2.new(8, 80),
- Effects = Vector2.new(80, 80), Close = Vector2.new(152, 80),
- Minimize = Vector2.new(8, 152), Search = Vector2.new(80, 152),
- Reset = Vector2.new(152, 152)
-}
-local function addAtlasIcon(parent, name, x, y, size, z)
- if not iconAsset then return nil end
- local offset = ICON_CELLS[name]
- if not offset then return nil end
- return make("ImageLabel", {Position=UDim2.fromOffset(x,y), Size=UDim2.fromOffset(size,size),
-  BackgroundTransparency=1, Image=iconAsset, ImageRectOffset=offset,
-  ImageRectSize=Vector2.new(64,64), ScaleType=Enum.ScaleType.Fit, ZIndex=z or 3}, parent)
-end
-
 local function addGravitalIcon(parent, x, y, size, zIndex)
-	-- Prioriza o atlas local, pois alguns clientes/executores não carregam o asset ID.
-	local icon = addAtlasIcon(parent, "Home", x, y, size, zIndex or 5)
-	if icon then return icon end
-	-- Fallback visível caso o download do atlas também falhe.
-	return make("TextLabel", {
+	return make("ImageLabel", {
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
-		BackgroundTransparency = 1, Text = "G", Font = Enum.Font.GothamBlack,
-		TextSize = math.floor(size * 0.78), TextColor3 = white,
-		TextStrokeColor3 = Color3.fromRGB(83, 52, 135), TextStrokeTransparency = 0.15,
+		BackgroundTransparency = 1, Image = GRAVITAL_ICON, ScaleType = Enum.ScaleType.Fit,
 		ZIndex = zIndex or 5
 	}, parent)
 end
 
-local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(91, 61, 139))
+local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(43, 33, 60))
 header.BackgroundTransparency = 0.02
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(125, 91, 181), Color3.fromRGB(76, 48, 120))}, header)
+	Color3.fromRGB(75, 53, 111), Color3.fromRGB(38, 30, 52))}, header)
 header.Active = true
-addGravitalIcon(header, 13, 7, 34, 3)
-local headerTitle = label(header, "Gravital Hub", 55, 0, 260, 48, 20, white)
+local headerTitle = label(header, "GRAVITAL HUB", 18, 0, 280, 48, 19, white)
 headerTitle.TextStrokeTransparency = 0.82
-local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(207, 184, 244))
+local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(67, 55, 83))
 minimizeBtn.Text = ""
 minimizeBtn.TextTransparency = 1
-minimizeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
+minimizeBtn.TextColor3 = Color3.fromRGB(245, 239, 255)
 corner(minimizeBtn, 10)
 stroke(minimizeBtn, Color3.fromRGB(255, 255, 255), 0.24)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
-	Color3.fromRGB(250, 245, 255), Color3.fromRGB(177, 145, 222))}, minimizeBtn)
+	Color3.fromRGB(94, 77, 115), Color3.fromRGB(54, 43, 69))}, minimizeBtn)
 -- Chevron drawn with UI frames so it renders consistently on mobile fonts.
 local chevronLeft = make("Frame", {Position = UDim2.fromOffset(9, 14), Size = UDim2.fromOffset(9, 2.5),
-	Rotation = 45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, minimizeBtn)
+	Rotation = 45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, minimizeBtn)
 corner(chevronLeft, 2)
 local chevronRight = make("Frame", {Position = UDim2.fromOffset(15, 14), Size = UDim2.fromOffset(9, 2.5),
-	Rotation = -45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, minimizeBtn)
+	Rotation = -45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, minimizeBtn)
 corner(chevronRight, 2)
-local closeBtn = button(header, "", W - 40, 8, 32, 32, Color3.fromRGB(207, 184, 244))
+local closeBtn = button(header, "", W - 40, 8, 32, 32, Color3.fromRGB(67, 55, 83))
 closeBtn.Text = ""
 closeBtn.TextTransparency = 1
-closeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
+closeBtn.TextColor3 = Color3.fromRGB(245, 239, 255)
 corner(closeBtn, 10)
 stroke(closeBtn, Color3.fromRGB(255, 255, 255), 0.24)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
-	Color3.fromRGB(250, 245, 255), Color3.fromRGB(177, 145, 222))}, closeBtn)
+	Color3.fromRGB(94, 77, 115), Color3.fromRGB(54, 43, 69))}, closeBtn)
 local closeLineA = make("Frame", {Position = UDim2.fromOffset(9, 15), Size = UDim2.fromOffset(14, 2.5),
-	Rotation = 45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, closeBtn)
+	Rotation = 45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, closeBtn)
 corner(closeLineA, 2)
 local closeLineB = make("Frame", {Position = UDim2.fromOffset(9, 15), Size = UDim2.fromOffset(14, 2.5),
-	Rotation = -45, BackgroundColor3 = Color3.fromRGB(67, 43, 101), BorderSizePixel = 0}, closeBtn)
+	Rotation = -45, BackgroundColor3 = Color3.fromRGB(245, 239, 255), BorderSizePixel = 0}, closeBtn)
 corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(187, 164, 222), 12)
+local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(31, 27, 40), 12)
 sidebar.BackgroundTransparency = 0.10
-stroke(sidebar, Color3.fromRGB(255, 255, 255), 0.68)
+stroke(sidebar, Color3.fromRGB(139, 119, 166), 0.78)
 
 local highlight = frame(panel, 16, 66, 104, 38, VIOLET, 9)
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(181, 145, 245), Color3.fromRGB(119, 83, 195))}, highlight)
+	Color3.fromRGB(105, 76, 155), Color3.fromRGB(70, 49, 106))}, highlight)
 stroke(highlight, Color3.fromRGB(255, 255, 255), 0.65)
 frame(highlight, 6, 10, 3, 18, white, 2)
 
@@ -250,8 +193,7 @@ local function newTab(name, i)
 	b.TextSize = 14
 	b.TextXAlignment = Enum.TextXAlignment.Left
 	b.ZIndex = 2
-	make("UIPadding", {PaddingLeft = UDim.new(0, 34)}, b)
-	addAtlasIcon(b, name, 8, 10, 18, 4)
+	make("UIPadding", {PaddingLeft = UDim.new(0, 14)}, b)
 	tabButtons[name] = {button = b, y = y}
 	b.Activated:Connect(function() selectTab(name) end)
 	local page = make("ScrollingFrame", {Position = UDim2.fromOffset(136, 56), Size = UDim2.fromOffset(398, 286),
@@ -272,9 +214,9 @@ local function isPress(input)
 end
 local function row(page, h)
 	local f = frame(page, 0, 0, 388, h, CARD)
-	f.BackgroundTransparency = 0.055
+	f.BackgroundTransparency = 0.015
 	f.LayoutOrder = #page:GetChildren()
-	stroke(f, Color3.fromRGB(255, 255, 255), 0.72)
+	stroke(f, Color3.fromRGB(139, 119, 166), 0.78)
 	return f
 end
 
@@ -303,7 +245,7 @@ end
 local function slider(page, name, min, max, getDefault, apply)
 	local card = row(page, 62)
 	label(card, name, 14, 4, 240, 24, 14)
-	local valueText = label(card, "", 254, 4, 120, 24, 14, Color3.fromRGB(130, 210, 255), Enum.TextXAlignment.Right)
+	local valueText = label(card, "", 254, 4, 120, 24, 14, Color3.fromRGB(190, 160, 245), Enum.TextXAlignment.Right)
 	local hit = make("TextButton", {Position = UDim2.fromOffset(16, 30), Size = UDim2.fromOffset(356, 28),
 		BackgroundTransparency = 1, Text = ""}, card)
 	local track = frame(hit, 0, 11, 356, 6, BG, 3)
@@ -371,13 +313,10 @@ local tabEffects = newTab("Effects", 4)
 local tabConfig = newTab("Settings", 5)
 
 -- Home
-local welcome = row(tabHome, 84)
-local avatar = make("ImageLabel", {Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(60, 60),
-	BackgroundColor3 = BG, BorderSizePixel = 0,
-	Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150"}, welcome)
-corner(avatar, 30)
-label(welcome, "Welcome,", 86, 18, 280, 20, 13, MUTED)
-label(welcome, player.DisplayName, 86, 40, 280, 26, 20)
+local welcome = row(tabHome, 76)
+label(welcome, "WELCOME BACK", 16, 12, 350, 18, 11, MUTED)
+label(welcome, player.DisplayName, 16, 32, 350, 28, 21, TEXT)
+label(welcome, "Your control center", 16, 57, 350, 14, 10, MUTED)
 local statValues = {}
 local statRow = row(tabHome, 66)
 statRow.BackgroundTransparency = 1
@@ -555,12 +494,12 @@ action(tabConfig, "Hub Size: 100%", function(b)
 end)
 
 -- Ping and FPS
-local hud = frame(gui, 0, 0, 112, 20, BG, 6)
+local hud = frame(gui, 0, 0, 118, 22, Color3.fromRGB(34, 29, 44), 7)
 hud.AnchorPoint = Vector2.new(0.5, 0.5)
 hud.Position = UDim2.new(1, -64, 0, 18)
 hud.Active = true
 hud.BackgroundTransparency = 0.25
-local hudText = label(hud, "-- FPS  -- ms", 0, 0, 112, 20, 11, TEXT, Enum.TextXAlignment.Center)
+local hudText = label(hud, "-- FPS  -- ms", 0, 0, 118, 22, 11, TEXT, Enum.TextXAlignment.Center)
 local frames, elapsed, session = 0, 0, 0
 
 -- Settings
@@ -589,23 +528,23 @@ end)
 
 -- Open, close and drag -----------------------------------
 local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 42, 0.5, 0),
-	Size = UDim2.fromOffset(62, 62), BackgroundColor3 = Color3.fromRGB(151, 111, 224),
+	Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(49, 39, 65),
 	Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20}, gui)
 make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
-	Color3.fromRGB(220, 199, 255), Color3.fromRGB(105, 68, 190))}, openBtn)
-corner(openBtn, 31)
-stroke(openBtn, Color3.fromRGB(255, 255, 255), 0.02)
-make("UIStroke", {Color = Color3.fromRGB(166, 124, 238), Thickness = 5, Transparency = 0.72}, openBtn)
-addGravitalIcon(openBtn, 9, 9, 44, 21)
+	Color3.fromRGB(76, 60, 101), Color3.fromRGB(35, 29, 47))}, openBtn)
+corner(openBtn, 13)
+stroke(openBtn, Color3.fromRGB(160, 127, 205), 0.12)
+make("UIStroke", {Color = Color3.fromRGB(133, 91, 207), Thickness = 3, Transparency = 0.72}, openBtn)
+addGravitalIcon(openBtn, 7, 7, 44, 21)
 local openGlow = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(1.18, 1.18), BackgroundTransparency = 1, ZIndex = 19}, openBtn)
-corner(openGlow, 40)
-stroke(openGlow, Color3.fromRGB(205, 178, 255), 0.58)
+corner(openGlow, 16)
+stroke(openGlow, Color3.fromRGB(133, 91, 207), 0.68)
 openBtn.MouseEnter:Connect(function()
-	tween(openBtn, 0.18, {Rotation = 8, Size = UDim2.fromOffset(66, 66)})
+	tween(openBtn, 0.18, {Rotation = 4, Size = UDim2.fromOffset(62, 62)})
 end)
 openBtn.MouseLeave:Connect(function()
-	tween(openBtn, 0.18, {Rotation = 0, Size = UDim2.fromOffset(62, 62)})
+	tween(openBtn, 0.18, {Rotation = 0, Size = UDim2.fromOffset(58, 58)})
 end)
 
 local openScale = make("UIScale", {}, openBtn)
@@ -678,10 +617,10 @@ connect(UIS.InputEnded, function(input)
 	end
 end)
 minimizeBtn.MouseEnter:Connect(function()
-	tween(minimizeBtn, 0.16, {BackgroundColor3 = Color3.fromRGB(232, 218, 255), Rotation = -5})
+	tween(minimizeBtn, 0.16, {BackgroundColor3 = Color3.fromRGB(93, 75, 115), Rotation = -5})
 end)
 minimizeBtn.MouseLeave:Connect(function()
-	tween(minimizeBtn, 0.18, {BackgroundColor3 = Color3.fromRGB(207, 184, 244), Rotation = 0})
+	tween(minimizeBtn, 0.18, {BackgroundColor3 = Color3.fromRGB(67, 55, 83), Rotation = 0})
 end)
 minimizeBtn.Activated:Connect(function()
 	tween(minimizeBtn, 0.10, {Rotation = -18, Size = UDim2.fromOffset(29, 29)})
@@ -754,7 +693,7 @@ local flying, flySpeed = false, 60
 local flyObjects = {}
 local goUp, goDown = false, false
 
-local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(222, 211, 242), 14)
+local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(29, 25, 38), 14)
 flyWindow.BackgroundTransparency = 0.12
 flyWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 flyWindow.Position = UDim2.new(1, -116, 0.45, 0)
@@ -762,7 +701,7 @@ flyWindow.Active = true
 flyWindow.Visible = false
 stroke(flyWindow, VIOLET)
 local flyScale = make("UIScale", {}, flyWindow)
-local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(205, 188, 234), 14)
+local flyHeader = frame(flyWindow, 0, 0, 200, 36, Color3.fromRGB(42, 34, 55), 14)
 flyHeader.BackgroundTransparency = 1
 flyHeader.Active = true
 label(flyHeader, "Fly", 14, 0, 100, 36, 16)
