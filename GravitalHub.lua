@@ -118,6 +118,59 @@ end
 
 -- Gravital Hub icon supplied by the user
 local GRAVITAL_ICON = "rbxassetid://70546154935237"
+-- Download the transparent icon atlas from this repository and cache it locally.
+local ICON_ATLAS_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/icons/atlas.b64"
+local ICON_ATLAS_PATH = "GravitalHub/icons.png"
+local iconAsset
+local function decodeBase64(data)
+ local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+ data = data:gsub("[^" .. chars .. "=]", "")
+ return (data:gsub(".", function(x)
+  if x == "=" then return "" end
+  local r, f = "", (chars:find(x, 1, true) or 1) - 1
+  for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and "1" or "0") end
+  return r
+ end):gsub("%d%d%d%d%d%d%d%d", function(x)
+  local c = 0
+  for i = 1, 8 do c = c + (x:sub(i,i) == "1" and 2^(8-i) or 0) end
+  return string.char(c)
+ end))
+end
+local function loadIconAtlas()
+ if not (writefile and (getcustomasset or getsynasset)) then return nil end
+ local ok, asset = pcall(function()
+  if not (isfile and isfile(ICON_ATLAS_PATH)) then
+   local encoded = game:HttpGet(ICON_ATLAS_URL)
+   local bytes = decodeBase64(encoded)
+   if #bytes < 100 then error("Icon atlas download failed") end
+   if not isfolder or not isfolder("GravitalHub") then
+    if makefolder then makefolder("GravitalHub") end
+   end
+   writefile(ICON_ATLAS_PATH, bytes)
+  end
+  return (getcustomasset or getsynasset)(ICON_ATLAS_PATH)
+ end)
+ if ok then return asset end
+ warn("[Gravital Hub] Icon atlas unavailable: " .. tostring(asset))
+ return nil
+end
+iconAsset = loadIconAtlas()
+local ICON_CELLS = {
+ Home = Vector2.new(0, 0), Settings = Vector2.new(72, 0),
+ Player = Vector2.new(144, 0), Visual = Vector2.new(0, 72),
+ Effects = Vector2.new(72, 72), Close = Vector2.new(144, 72),
+ Minimize = Vector2.new(0, 144), Search = Vector2.new(72, 144),
+ Reset = Vector2.new(144, 144)
+}
+local function addAtlasIcon(parent, name, x, y, size, z)
+ if not iconAsset then return nil end
+ local offset = ICON_CELLS[name]
+ if not offset then return nil end
+ return make("ImageLabel", {Position=UDim2.fromOffset(x,y), Size=UDim2.fromOffset(size,size),
+  BackgroundTransparency=1, Image=iconAsset, ImageRectOffset=offset,
+  ImageRectSize=Vector2.new(64,64), ScaleType=Enum.ScaleType.Fit, ZIndex=z or 3}, parent)
+end
+
 local function addGravitalIcon(parent, x, y, size, zIndex)
 	local icon = make("ImageLabel", {
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
@@ -198,7 +251,8 @@ local function newTab(name, i)
 	b.TextSize = 14
 	b.TextXAlignment = Enum.TextXAlignment.Left
 	b.ZIndex = 2
-	make("UIPadding", {PaddingLeft = UDim.new(0, 18)}, b)
+	make("UIPadding", {PaddingLeft = UDim.new(0, 34)}, b)
+	addAtlasIcon(b, name, 8, 10, 18, 4)
 	tabButtons[name] = {button = b, y = y}
 	b.Activated:Connect(function() selectTab(name) end)
 	local page = make("ScrollingFrame", {Position = UDim2.fromOffset(136, 56), Size = UDim2.fromOffset(398, 286),
