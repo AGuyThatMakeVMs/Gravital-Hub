@@ -116,12 +116,37 @@ for i = 1, 60 do
 	end
 end
 
+-- Gravital identity mark: a small planet with an orbital ring
+local function makeGravitalMark(parent, x, y, size)
+	local holder = make("Frame", {Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 1, BorderSizePixel = 0}, parent)
+	local ring = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.08, 0.34),
+		Rotation = -32, BackgroundTransparency = 1, BorderSizePixel = 0}, holder)
+	corner(ring, 20)
+	stroke(ring, Color3.fromRGB(255, 255, 255), 0.05)
+	local planet = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.52, 0.52),
+		BackgroundColor3 = Color3.fromRGB(168, 125, 245), BorderSizePixel = 0}, holder)
+	corner(planet, 30)
+	make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
+		Color3.fromRGB(235, 220, 255), Color3.fromRGB(111, 65, 205))}, planet)
+	stroke(planet, Color3.fromRGB(255, 255, 255), 0.12)
+	local sparkle = label(holder, "✦", size * 0.02, size * 0.02, size * 0.34, size * 0.34, math.max(8, math.floor(size * 0.25)), white)
+	sparkle.TextXAlignment = Enum.TextXAlignment.Center
+	sparkle.TextYAlignment = Enum.TextYAlignment.Center
+	return holder
+end
+
 local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(211, 195, 238))
-header.BackgroundTransparency = 0.18
+header.BackgroundTransparency = 0.08
+make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
+	Color3.fromRGB(239, 231, 255), Color3.fromRGB(193, 170, 230))}, header)
 header.Active = true
-label(header, "Gravital Hub", 16, 0, 300, 48, 20)
-local minimizeBtn = button(header, "⌄", W - 76, 8, 32, 32, Color3.fromRGB(190, 169, 224))
-minimizeBtn.TextSize = 19
+makeGravitalMark(header, 13, 7, 34)
+label(header, "Gravital Hub", 55, 0, 260, 48, 20)
+local minimizeBtn = button(header, "−", W - 76, 8, 32, 32, Color3.fromRGB(190, 169, 224))
+minimizeBtn.TextSize = 20
 local closeBtn = button(header, "×", W - 40, 8, 32, 32, Color3.fromRGB(190, 169, 224))
 closeBtn.TextSize = 19
 
@@ -176,8 +201,9 @@ local function isPress(input)
 end
 local function row(page, h)
 	local f = frame(page, 0, 0, 388, h, CARD)
-	f.BackgroundTransparency = 0.25
+	f.BackgroundTransparency = 0.12
 	f.LayoutOrder = #page:GetChildren()
+	stroke(f, Color3.fromRGB(255, 255, 255), 0.72)
 	return f
 end
 
@@ -491,14 +517,25 @@ connect(RunService.RenderStepped, function(dt)
 end)
 
 -- Open, close and drag -----------------------------------
-local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 40, 0.5, 0),
-	Size = UDim2.fromOffset(56, 56), BackgroundColor3 = white,
-	Text = "G", TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 22, Font = Enum.Font.GothamBlack, Visible = false}, gui)
-make("UIGradient", {Rotation = 45, Color = ColorSequence.new(Color3.fromRGB(190, 163, 245), Color3.fromRGB(139, 111, 205))}, openBtn)
-corner(openBtn, 28)
-stroke(openBtn, Color3.fromRGB(248, 242, 255))
-openBtn.MouseEnter:Connect(function() tween(openBtn, 0.18, {Rotation = 8}) end)
-openBtn.MouseLeave:Connect(function() tween(openBtn, 0.18, {Rotation = 0}) end)
+local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 42, 0.5, 0),
+	Size = UDim2.fromOffset(62, 62), BackgroundColor3 = Color3.fromRGB(151, 111, 224),
+	Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20}, gui)
+make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
+	Color3.fromRGB(220, 199, 255), Color3.fromRGB(105, 68, 190))}, openBtn)
+corner(openBtn, 31)
+stroke(openBtn, Color3.fromRGB(255, 255, 255), 0.02)
+make("UIStroke", {Color = Color3.fromRGB(166, 124, 238), Thickness = 5, Transparency = 0.72}, openBtn)
+makeGravitalMark(openBtn, 9, 9, 44)
+local openGlow = make("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromScale(1.18, 1.18), BackgroundTransparency = 1, ZIndex = 19}, openBtn)
+corner(openGlow, 40)
+stroke(openGlow, Color3.fromRGB(205, 178, 255), 0.58)
+openBtn.MouseEnter:Connect(function()
+	tween(openBtn, 0.18, {Rotation = 8, Size = UDim2.fromOffset(66, 66)})
+end)
+openBtn.MouseLeave:Connect(function()
+	tween(openBtn, 0.18, {Rotation = 0, Size = UDim2.fromOffset(62, 62)})
+end)
 
 local openScale = make("UIScale", {}, openBtn)
 local scale = make("UIScale", {Scale = 0.6}, panel)
