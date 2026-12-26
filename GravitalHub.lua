@@ -113,13 +113,56 @@ for i = 1, 14 do
 	star.BackgroundTransparency = random:NextNumber(0.35, 0.7)
 end
 
--- Gravital Hub icon supplied by the user
+-- Gravital Hub logo hosted in this GitHub repository.
+-- Download as base64, decode to PNG, then load through the executor's custom asset API.
+local GRAVITAL_LOGO_URL = "https://raw.githubusercontent.com/AGuyThatMakeVMs/Gravital-Hub/main/icons/gravital-logo.b64"
+local GRAVITAL_LOGO_PATH = "GravitalHubLogo.png"
 local GRAVITAL_ICON = "rbxassetid://70546154935237"
+
+local function decodeBase64(data)
+	local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	local values = {}
+	for i = 1, #alphabet do values[alphabet:sub(i, i)] = i - 1 end
+	local output, buffer, bits = {}, 0, 0
+	for char in data:gmatch("[A-Za-z0-9+/]") do
+		local value = values[char]
+		if value then
+			buffer = buffer * 64 + value
+			bits = bits + 6
+			if bits >= 8 then
+				bits = bits - 8
+				local byte = math.floor(buffer / (2 ^ bits)) % 256
+				output[#output + 1] = string.char(byte)
+				buffer = buffer % (2 ^ bits)
+			end
+		end
+	end
+	return table.concat(output)
+end
+
+local function resolveGravitalLogo()
+	local canLoad = type(writefile) == "function"
+		and (type(getcustomasset) == "function" or type(getsynasset) == "function")
+		and type(game.HttpGet) == "function"
+	if canLoad then
+		local ok, asset = pcall(function()
+			local encoded = game:HttpGet(GRAVITAL_LOGO_URL)
+			local png = decodeBase64(encoded)
+			assert(#png > 100, "logo PNG download was empty")
+			writefile(GRAVITAL_LOGO_PATH, png)
+			return (getcustomasset or getsynasset)(GRAVITAL_LOGO_PATH)
+		end)
+		if ok and type(asset) == "string" then return asset end
+	end
+	return GRAVITAL_ICON
+end
+
+local GRAVITAL_LOGO_ASSET = resolveGravitalLogo()
 local function addGravitalIcon(parent, x, y, size, zIndex)
 	return make("ImageLabel", {
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
-		BackgroundTransparency = 1, Image = GRAVITAL_ICON, ScaleType = Enum.ScaleType.Fit,
-		ZIndex = zIndex or 5
+		BackgroundTransparency = 1, Image = GRAVITAL_LOGO_ASSET,
+		ScaleType = Enum.ScaleType.Fit, ZIndex = zIndex or 5
 	}, parent)
 end
 
@@ -532,7 +575,7 @@ local openBtn = make("TextButton", {AnchorPoint = Vector2.new(0.5, 0.5), Positio
 	Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20}, gui)
 make("UIGradient", {Rotation = 45, Color = ColorSequence.new(
 	Color3.fromRGB(76, 60, 101), Color3.fromRGB(35, 29, 47))}, openBtn)
-corner(openBtn, 13)
+corner(openBtn, 9)
 stroke(openBtn, Color3.fromRGB(160, 127, 205), 0.12)
 make("UIStroke", {Color = Color3.fromRGB(133, 91, 207), Thickness = 3, Transparency = 0.72}, openBtn)
 addGravitalIcon(openBtn, 7, 7, 44, 21)
