@@ -106,14 +106,11 @@ for _, n in ipairs({{430, 60, Color3.fromRGB(202, 177, 245)}, {170, 320, Color3.
 	end
 end
 local random = Random.new()
-for i = 1, 60 do
-	local s = random:NextInteger(1, 3)
+-- Poucas estrelas estáticas: reduz objetos e animações para aliviar o celular.
+for i = 1, 14 do
+	local s = random:NextInteger(1, 2)
 	local star = frame(panel, random:NextInteger(0, W), random:NextInteger(0, H), s, s, white, s)
-	star.BackgroundTransparency = random:NextNumber(0.2, 0.7)
-	if i % 6 == 0 then
-		TweenService:Create(star, TweenInfo.new(random:NextNumber(1, 2.5), Enum.EasingStyle.Sine,
-			Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 1}):Play()
-	end
+	star.BackgroundTransparency = random:NextNumber(0.35, 0.7)
 end
 
 -- Gravital Hub icon supplied by the user
@@ -169,12 +166,17 @@ local function addAtlasIcon(parent, name, x, y, size, z)
 end
 
 local function addGravitalIcon(parent, x, y, size, zIndex)
-	local icon = make("ImageLabel", {
+	-- Prioriza o atlas local, pois alguns clientes/executores não carregam o asset ID.
+	local icon = addAtlasIcon(parent, "Home", x, y, size, zIndex or 5)
+	if icon then return icon end
+	-- Fallback visível caso o download do atlas também falhe.
+	return make("TextLabel", {
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size),
-		BackgroundTransparency = 1, Image = GRAVITAL_ICON, ScaleType = Enum.ScaleType.Fit,
+		BackgroundTransparency = 1, Text = "G", Font = Enum.Font.GothamBlack,
+		TextSize = math.floor(size * 0.78), TextColor3 = white,
+		TextStrokeColor3 = Color3.fromRGB(83, 52, 135), TextStrokeTransparency = 0.15,
 		ZIndex = zIndex or 5
 	}, parent)
-	return icon
 end
 
 local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(91, 61, 139))
