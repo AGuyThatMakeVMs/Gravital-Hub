@@ -20,12 +20,12 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 end
 
 local W, H = 540, 350
-local BG = Color3.fromRGB(145, 125, 181)
-local CARD = Color3.fromRGB(226, 218, 245)
-local TEXT = Color3.fromRGB(55, 38, 82)
-local MUTED = Color3.fromRGB(119, 96, 151)
-local VIOLET = Color3.fromRGB(169, 137, 235)
-local ON = Color3.fromRGB(142, 108, 218)
+local BG = Color3.fromRGB(113, 83, 158)
+local CARD = Color3.fromRGB(238, 231, 251)
+local TEXT = Color3.fromRGB(48, 29, 78)
+local MUTED = Color3.fromRGB(111, 88, 145)
+local VIOLET = Color3.fromRGB(151, 108, 225)
+local ON = Color3.fromRGB(126, 78, 207)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,14 +86,14 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(225, 215, 245), BackgroundTransparency = 0.16, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(220, 207, 244), BackgroundTransparency = 0.10, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(239, 232, 252)),
-	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(216, 199, 242)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(197, 180, 229)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(246, 240, 255)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(222, 207, 247)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 166, 229)),
 })}, panel)
 
 -- nebulae and stars
@@ -127,25 +127,37 @@ local function addGravitalIcon(parent, x, y, size, zIndex)
 	return icon
 end
 
-local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(211, 195, 238))
-header.BackgroundTransparency = 0.08
+local header = frame(panel, 0, 0, W, 48, Color3.fromRGB(91, 61, 139))
+header.BackgroundTransparency = 0.02
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(239, 231, 255), Color3.fromRGB(193, 170, 230))}, header)
+	Color3.fromRGB(125, 91, 181), Color3.fromRGB(76, 48, 120))}, header)
 header.Active = true
 addGravitalIcon(header, 13, 7, 34, 3)
-label(header, "Gravital Hub", 55, 0, 260, 48, 20)
-local minimizeBtn = button(header, "−", W - 76, 8, 32, 32, Color3.fromRGB(190, 169, 224))
-minimizeBtn.TextSize = 20
-local closeBtn = button(header, "×", W - 40, 8, 32, 32, Color3.fromRGB(190, 169, 224))
+local headerTitle = label(header, "Gravital Hub", 55, 0, 260, 48, 20, white)
+headerTitle.TextStrokeTransparency = 0.82
+local minimizeBtn = button(header, "⌄", W - 76, 8, 32, 32, Color3.fromRGB(207, 184, 244))
+minimizeBtn.TextSize = 21
+minimizeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
+corner(minimizeBtn, 10)
+stroke(minimizeBtn, Color3.fromRGB(255, 255, 255), 0.32)
+make("UIGradient", {Rotation = 90, Color = ColorSequence.new(
+	Color3.fromRGB(245, 237, 255), Color3.fromRGB(177, 145, 222))}, minimizeBtn)
+local closeBtn = button(header, "×", W - 40, 8, 32, 32, Color3.fromRGB(207, 184, 244))
 closeBtn.TextSize = 19
+closeBtn.TextColor3 = Color3.fromRGB(67, 43, 101)
+corner(closeBtn, 10)
+stroke(closeBtn, Color3.fromRGB(255, 255, 255), 0.32)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(205, 188, 234), 12)
-sidebar.BackgroundTransparency = 0.18
+local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(187, 164, 222), 12)
+sidebar.BackgroundTransparency = 0.10
+stroke(sidebar, Color3.fromRGB(255, 255, 255), 0.68)
 
 local highlight = frame(panel, 16, 66, 104, 38, VIOLET, 9)
-make("UIGradient", {Color = ColorSequence.new(white, Color3.fromRGB(130, 170, 255))}, highlight)
+make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
+	Color3.fromRGB(181, 145, 245), Color3.fromRGB(119, 83, 195))}, highlight)
+stroke(highlight, Color3.fromRGB(255, 255, 255), 0.65)
 frame(highlight, 6, 10, 3, 18, white, 2)
 
 local current
@@ -595,9 +607,17 @@ connect(UIS.InputEnded, function(input)
 		done.finish()
 	end
 end)
+minimizeBtn.MouseEnter:Connect(function()
+	tween(minimizeBtn, 0.16, {BackgroundColor3 = Color3.fromRGB(232, 218, 255), Rotation = -5})
+end)
+minimizeBtn.MouseLeave:Connect(function()
+	tween(minimizeBtn, 0.18, {BackgroundColor3 = Color3.fromRGB(207, 184, 244), Rotation = 0})
+end)
 minimizeBtn.Activated:Connect(function()
-	tween(minimizeBtn, 0.12, {Rotation = -12})
-	task.delay(0.12, function() if minimizeBtn.Parent then tween(minimizeBtn, 0.18, {Rotation = 0}) end end)
+	tween(minimizeBtn, 0.10, {Rotation = -18, Size = UDim2.fromOffset(29, 29)})
+	task.delay(0.10, function()
+		if minimizeBtn.Parent then tween(minimizeBtn, 0.22, {Rotation = 0, Size = UDim2.fromOffset(32, 32)}, Enum.EasingStyle.Back) end
+	end)
 	setOpen(false)
 end)
 closeBtn.Activated:Connect(function()
