@@ -20,12 +20,12 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 end
 
 local W, H = 620, 410
-local BG = Color3.fromRGB(35, 31, 46)
-local CARD = Color3.fromRGB(49, 43, 63)
-local TEXT = Color3.fromRGB(249, 246, 255)
-local MUTED = Color3.fromRGB(174, 164, 194)
-local VIOLET = Color3.fromRGB(174, 126, 255)
-local ON = Color3.fromRGB(151, 104, 238)
+local BG = Color3.fromRGB(66, 61, 78)
+local CARD = Color3.fromRGB(78, 72, 92)
+local TEXT = Color3.fromRGB(255, 255, 255)
+local MUTED = Color3.fromRGB(242, 239, 250)
+local VIOLET = Color3.fromRGB(196, 158, 255)
+local ON = Color3.fromRGB(183, 143, 248)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,14 +86,14 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(31, 27, 41), BackgroundTransparency = 0.015, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(58, 53, 70), BackgroundTransparency = 0.015, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(54, 46, 70)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(36, 31, 49)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 23, 36)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(94, 83, 116)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(70, 64, 86)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(55, 51, 68)),
 })}, panel)
 
 -- Clean surface: no decorative particle layers, keeping the interface lighter and cheaper to render.
@@ -109,10 +109,10 @@ local function addGravitalIcon(parent, x, y, size, zIndex)
 	}, parent)
 end
 
-local header = frame(panel, 0, 0, W, 58, Color3.fromRGB(48, 40, 64))
+local header = frame(panel, 0, 0, W, 58, Color3.fromRGB(92, 78, 119))
 header.BackgroundTransparency = 0
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(76, 57, 111), Color3.fromRGB(42, 35, 58))}, header)
+	Color3.fromRGB(125, 98, 163), Color3.fromRGB(76, 65, 98))}, header)
 header.Active = true
 local headerTitle = label(header, "GRAVITAL HUB", 22, 7, 300, 25, 19, TEXT)
 headerTitle.TextStrokeTransparency = 1
@@ -152,11 +152,11 @@ corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 66, 132, 334, Color3.fromRGB(39, 34, 52), 14)
+local sidebar = frame(panel, 10, 66, 132, 334, Color3.fromRGB(76, 69, 91), 14)
 sidebar.BackgroundTransparency = 0.02
 stroke(sidebar, Color3.fromRGB(151, 132, 175), 0.48)
 
-local highlight = frame(panel, 16, 74, 120, 40, Color3.fromRGB(83, 60, 122), 11)
+local highlight = frame(panel, 16, 74, 120, 40, Color3.fromRGB(115, 88, 153), 11)
 stroke(highlight, Color3.fromRGB(192, 163, 224), 0.38)
 frame(highlight, 7, 9, 3, 22, VIOLET, 2)
 local sidebarCaption = label(sidebar, "NAVIGATION", 14, 282, 100, 18, 9, MUTED)
@@ -308,7 +308,7 @@ saveOriginals()
 local camera = workspace.CurrentCamera
 local saved = {gravity = workspace.Gravity, fov = camera.FieldOfView, zoom = player.CameraMaxZoomDistance}
 local light = {}
-for _, k in ipairs({"Brightness", "Ambient", "OutdoorAmbient", "ClockTime", "GlobalShadows", "FogEnd"}) do
+for _, k in ipairs({"Brightness", "Ambient", "OutdoorAmbient", "ClockTime", "GlobalShadows", "FogStart", "FogEnd"}) do
 	light[k] = Lighting[k]
 end
 
@@ -323,7 +323,7 @@ local tabScripts = newTab("Scripts", 6)
 -- Page identity cards: clear hierarchy and a consistent premium dashboard feel.
 local function pageIntro(page, title, subtitle, tag)
 	local card = row(page, 66)
-	card.BackgroundColor3 = Color3.fromRGB(43, 36, 58)
+	card.BackgroundColor3 = Color3.fromRGB(91, 78, 112)
 	local accent = frame(card, 0, 0, 4, 66, VIOLET, 3)
 	label(card, string.upper(title), 17, 10, 300, 22, 15, TEXT)
 	label(card, subtitle, 17, 35, 350, 17, 10, MUTED)
@@ -419,7 +419,7 @@ refreshScripts()
 
 -- Home
 local welcome = row(tabHome, 96)
-welcome.BackgroundColor3 = Color3.fromRGB(57, 45, 78)
+welcome.BackgroundColor3 = Color3.fromRGB(104, 86, 132)
 local welcomeAccent = frame(welcome, 0, 0, 4, 96, VIOLET, 3)
 label(welcome, "WELCOME BACK", 18, 10, 350, 17, 10, MUTED)
 label(welcome, player.DisplayName, 18, 29, 350, 31, 23, TEXT)
@@ -531,18 +531,65 @@ toggle(tabVisual, "Fullbright", function(on)
 	Lighting.OutdoorAmbient = on and gray or light.OutdoorAmbient
 	if on then Lighting.GlobalShadows = false else Lighting.GlobalShadows = light.GlobalShadows end
 end)
-local atmosphereDensity
-toggle(tabVisual, "No Fog", function(on)
-	Lighting.FogEnd = on and 100000 or light.FogEnd
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-	if atmosphere then
-		if on then
-			atmosphereDensity = atmosphere.Density
-			atmosphere.Density = 0
-		elseif atmosphereDensity then
-			atmosphere.Density = atmosphereDensity
+-- Anti Fog: reduce built-in fog and Atmosphere haze locally, then restore originals.
+local atmosphereOriginals = {}
+local antiFogEnabled = false
+local function setAntiFog(on)
+	antiFogEnabled = on
+	Lighting.FogStart = on and 0 or light.FogStart
+	Lighting.FogEnd = on and 1000000 or light.FogEnd
+	if on then
+		table.clear(atmosphereOriginals)
+		for _, atmosphere in ipairs(Lighting:GetChildren()) do
+			if atmosphere:IsA("Atmosphere") then
+				atmosphereOriginals[atmosphere] = {
+					Density = atmosphere.Density,
+					Haze = atmosphere.Haze,
+					Glare = atmosphere.Glare
+				}
+				atmosphere.Density = 0
+				atmosphere.Haze = 0
+				atmosphere.Glare = 0
+			end
 		end
+	else
+		for atmosphere, values in pairs(atmosphereOriginals) do
+			if atmosphere and atmosphere.Parent then
+				atmosphere.Density = values.Density
+				atmosphere.Haze = values.Haze
+				atmosphere.Glare = values.Glare
+			end
+		end
+		table.clear(atmosphereOriginals)
 	end
+end
+toggle(tabVisual, "Anti Fog", setAntiFog)
+
+-- Hide Clouds is a local visual preference and restores the original state.
+local terrain = workspace:FindFirstChildOfClass("Terrain")
+local clouds = terrain and terrain:FindFirstChildOfClass("Clouds")
+local originalCloudsEnabled = clouds and clouds.Enabled
+toggle(tabVisual, "Hide Clouds", function(on)
+	if clouds and clouds.Parent then
+		clouds.Enabled = on and false or originalCloudsEnabled
+	end
+end)
+
+-- Soft Bloom adds a restrained local lighting effect.
+local bloom = make("BloomEffect", {
+	Name = "GravitalSoftBloom",
+	Enabled = false,
+	Intensity = 0.22,
+	Size = 18,
+	Threshold = 1.1
+}, Lighting)
+gui.Destroying:Connect(function()
+	if bloom then bloom:Destroy() end
+	if antiFogEnabled then setAntiFog(false) end
+	if clouds and clouds.Parent then clouds.Enabled = originalCloudsEnabled end
+end)
+toggle(tabVisual, "Soft Bloom", function(on)
+	bloom.Enabled = on
 end)
 
 -- More: Player
