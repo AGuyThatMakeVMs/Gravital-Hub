@@ -19,13 +19,13 @@ for _, name in ipairs({"GravityModificator", "GravityModificatorHub", "GravitalH
 	if old then old:Destroy() end
 end
 
-local W, H = 540, 350
-local BG = Color3.fromRGB(66, 58, 78)
-local CARD = Color3.fromRGB(83, 74, 98)
-local TEXT = Color3.fromRGB(247, 242, 252)
-local MUTED = Color3.fromRGB(190, 179, 207)
-local VIOLET = Color3.fromRGB(180, 145, 224)
-local ON = Color3.fromRGB(158, 119, 207)
+local W, H = 620, 410
+local BG = Color3.fromRGB(35, 31, 46)
+local CARD = Color3.fromRGB(49, 43, 63)
+local TEXT = Color3.fromRGB(249, 246, 255)
+local MUTED = Color3.fromRGB(174, 164, 194)
+local VIOLET = Color3.fromRGB(174, 126, 255)
+local ON = Color3.fromRGB(151, 104, 238)
 local white = Color3.new(1, 1, 1)
 
 -- Helpers ----------------------------------------------------
@@ -86,14 +86,14 @@ gui.Destroying:Connect(function()
 end)
 
 local panel = make("CanvasGroup", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(58, 51, 70), BackgroundTransparency = 0.015, BorderSizePixel = 0,
+	Size = UDim2.fromOffset(W, H), BackgroundColor3 = Color3.fromRGB(31, 27, 41), BackgroundTransparency = 0.015, BorderSizePixel = 0,
 	GroupTransparency = 1}, gui)
 corner(panel, 18)
 stroke(panel, VIOLET)
 local panelGradient = make("UIGradient", {Rotation = 35, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(78, 68, 93)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(62, 54, 76)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(51, 45, 64)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(54, 46, 70)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(36, 31, 49)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 23, 36)),
 })}, panel)
 
 -- Clean surface: no decorative particle layers, keeping the interface lighter and cheaper to render.
@@ -109,16 +109,16 @@ local function addGravitalIcon(parent, x, y, size, zIndex)
 	}, parent)
 end
 
-local header = frame(panel, 0, 0, W, 52, Color3.fromRGB(74, 64, 88))
+local header = frame(panel, 0, 0, W, 58, Color3.fromRGB(48, 40, 64))
 header.BackgroundTransparency = 0
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new(
-	Color3.fromRGB(91, 78, 108), Color3.fromRGB(67, 57, 82))}, header)
+	Color3.fromRGB(76, 57, 111), Color3.fromRGB(42, 35, 58))}, header)
 header.Active = true
-local headerTitle = label(header, "GRAVITAL HUB", 18, 5, 280, 25, 18, TEXT)
+local headerTitle = label(header, "GRAVITAL HUB", 22, 7, 300, 25, 19, TEXT)
 headerTitle.TextStrokeTransparency = 1
-local headerSubtitle = label(header, "UNIVERSAL CONTROL PANEL", 19, 29, 260, 13, 9, MUTED)
+local headerSubtitle = label(header, "UNIVERSAL CONTROL PANEL  /  PERSONAL UI", 23, 33, 320, 13, 9, MUTED)
 headerSubtitle.Font = Enum.Font.GothamMedium
-local headerRule = frame(header, 0, 50, W, 2, VIOLET, 0)
+local headerRule = frame(header, 0, 56, W, 2, VIOLET, 0)
 headerRule.BackgroundTransparency = 0.38
 local minimizeBtn = button(header, "", W - 76, 8, 32, 32, Color3.fromRGB(167, 146, 192))
 minimizeBtn.Text = ""
@@ -152,14 +152,14 @@ corner(closeLineB, 2)
 
 -- Tabs -------------------------------------------------------
 local pages, tabButtons = {}, {}
-local sidebar = frame(panel, 10, 58, 116, 282, Color3.fromRGB(69, 60, 83), 12)
+local sidebar = frame(panel, 10, 66, 132, 334, Color3.fromRGB(39, 34, 52), 14)
 sidebar.BackgroundTransparency = 0.02
 stroke(sidebar, Color3.fromRGB(151, 132, 175), 0.48)
 
-local highlight = frame(panel, 15, 66, 106, 38, Color3.fromRGB(105, 86, 129), 10)
+local highlight = frame(panel, 16, 74, 120, 40, Color3.fromRGB(83, 60, 122), 11)
 stroke(highlight, Color3.fromRGB(192, 163, 224), 0.38)
-frame(highlight, 7, 9, 3, 20, VIOLET, 2)
-local sidebarCaption = label(sidebar, "NAVIGATION", 13, 246, 90, 18, 9, MUTED)
+frame(highlight, 7, 9, 3, 22, VIOLET, 2)
+local sidebarCaption = label(sidebar, "NAVIGATION", 14, 282, 100, 18, 9, MUTED)
 sidebarCaption.Font = Enum.Font.GothamMedium
 
 local current
@@ -171,13 +171,13 @@ local function selectTab(name)
 		tween(tabButtons[n].button, 0.2, {TextColor3 = n == name and ON or MUTED})
 	end
 	tween(highlight, 0.3, {Position = UDim2.fromOffset(16, tabButtons[name].y)}, Enum.EasingStyle.Back)
-	pages[name].Position = UDim2.fromOffset(160, 56)
-	tween(pages[name], 0.25, {Position = UDim2.fromOffset(136, 56)})
+	pages[name].Position = UDim2.fromOffset(174, 66)
+	tween(pages[name], 0.25, {Position = UDim2.fromOffset(154, 66)})
 end
 
 local function newTab(name, i)
-	local y = 66 + (i - 1) * 46
-	local b = button(panel, name, 16, y, 104, 38)
+	local y = 74 + (i - 1) * 48
+	local b = button(panel, name, 17, y, 118, 40)
 	b.BackgroundTransparency = 1
 	b.TextColor3 = MUTED
 	b.TextSize = 14
@@ -186,7 +186,7 @@ local function newTab(name, i)
 	make("UIPadding", {PaddingLeft = UDim.new(0, 14)}, b)
 	tabButtons[name] = {button = b, y = y}
 	b.Activated:Connect(function() selectTab(name) end)
-	local page = make("ScrollingFrame", {Position = UDim2.fromOffset(136, 56), Size = UDim2.fromOffset(398, 286),
+	local page = make("ScrollingFrame", {Position = UDim2.fromOffset(154, 66), Size = UDim2.fromOffset(456, 334),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = VIOLET,
 		Active = true, ScrollingEnabled = true, ElasticBehavior = Enum.ElasticBehavior.Always,
 		Visible = false, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(0, 0, 0, 0)}, panel)
@@ -203,18 +203,18 @@ local function isPress(input)
 		or input.UserInputType == Enum.UserInputType.Touch
 end
 local function row(page, h)
-	local f = frame(page, 0, 0, 388, h, CARD)
+	local f = frame(page, 0, 0, 446, h, CARD)
 	f.BackgroundTransparency = 0
 	f.LayoutOrder = #page:GetChildren()
-	stroke(f, Color3.fromRGB(145, 130, 165), 0.52)
+	stroke(f, Color3.fromRGB(112, 94, 145), 0.58)
 	return f
 end
 
 local function toggle(page, name, apply)
 	local card, on = row(page, 46), false
-	label(card, name, 14, 0, 278, 46, 13)
+	label(card, name, 16, 0, 338, 46, 13)
 	local switch = make("TextButton", {
-		Position = UDim2.fromOffset(326, 11), Size = UDim2.fromOffset(48, 24),
+		Position = UDim2.fromOffset(382, 11), Size = UDim2.fromOffset(48, 24),
 		BackgroundColor3 = Color3.fromRGB(105, 95, 121), BorderSizePixel = 0,
 		Text = "", AutoButtonColor = false
 	}, card)
@@ -235,7 +235,7 @@ end
 
 local function action(page, name, fn)
 	local card = row(page, 46)
-	local b = button(card, name, 6, 6, 376, 34, Color3.fromRGB(107, 91, 132))
+	local b = button(card, name, 6, 6, 434, 34, Color3.fromRGB(107, 91, 132))
 	b.TextColor3 = ON
 	stroke(b, Color3.fromRGB(174, 150, 199), 0.42)
 	b.Activated:Connect(function()
@@ -249,11 +249,11 @@ end
 
 local function slider(page, name, min, max, getDefault, apply)
 	local card = row(page, 62)
-	label(card, name, 14, 4, 240, 24, 14)
-	local valueText = label(card, "", 254, 4, 120, 24, 14, ON, Enum.TextXAlignment.Right)
-	local hit = make("TextButton", {Position = UDim2.fromOffset(16, 30), Size = UDim2.fromOffset(356, 28),
+	label(card, name, 16, 4, 280, 24, 14)
+	local valueText = label(card, "", 294, 4, 132, 24, 14, ON, Enum.TextXAlignment.Right)
+	local hit = make("TextButton", {Position = UDim2.fromOffset(18, 30), Size = UDim2.fromOffset(410, 28),
 		BackgroundTransparency = 1, Text = ""}, card)
-	local track = frame(hit, 0, 11, 356, 6, Color3.fromRGB(112, 101, 130), 3)
+	local track = frame(hit, 0, 11, 410, 6, Color3.fromRGB(112, 101, 130), 3)
 	local fill = frame(track, 0, 0, 0, 6, VIOLET, 3)
 	local knob = frame(track, 0, 3, 16, 16, Color3.fromRGB(255, 255, 255), 8)
 	stroke(knob, Color3.fromRGB(181, 145, 219), 0.05)
@@ -318,13 +318,37 @@ local tabVisual = newTab("Visual", 3)
 local tabEffects = newTab("Effects", 4)
 local tabConfig = newTab("Settings", 5)
 
+
+-- Page identity cards: clear hierarchy and a consistent premium dashboard feel.
+local function pageIntro(page, title, subtitle, tag)
+	local card = row(page, 66)
+	card.BackgroundColor3 = Color3.fromRGB(43, 36, 58)
+	local accent = frame(card, 0, 0, 4, 66, VIOLET, 3)
+	label(card, string.upper(title), 17, 10, 300, 22, 15, TEXT)
+	label(card, subtitle, 17, 35, 350, 17, 10, MUTED)
+	local pill = make("TextLabel", {
+		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
+		Size = UDim2.fromOffset(66, 22), BackgroundColor3 = Color3.fromRGB(78, 57, 111),
+		Text = tag, TextColor3 = VIOLET, TextSize = 9, Font = Enum.Font.GothamBold,
+		BorderSizePixel = 0
+	}, card)
+	corner(pill, 7)
+	stroke(pill, Color3.fromRGB(132, 101, 177), 0.55)
+	return card
+end
+pageIntro(tabHome, "Overview", "Your hub at a glance", "LIVE")
+pageIntro(tabPlayer, "Player", "Movement and character controls", "PLAYER")
+pageIntro(tabVisual, "Visual", "Camera and world appearance", "DISPLAY")
+pageIntro(tabEffects, "Effects", "Personal visual atmosphere", "FX")
+pageIntro(tabConfig, "Settings", "Hub preferences and shortcuts", "SYSTEM")
+
 -- Home
-local welcome = row(tabHome, 92)
-welcome.BackgroundColor3 = Color3.fromRGB(77, 66, 94)
-local welcomeAccent = frame(welcome, 0, 0, 5, 92, VIOLET, 3)
-label(welcome, "WELCOME TO GRAVITAL", 17, 10, 350, 17, 10, MUTED)
-label(welcome, player.DisplayName, 17, 29, 350, 29, 22, TEXT)
-label(welcome, "Your personal game control panel", 17, 61, 350, 16, 11, MUTED)
+local welcome = row(tabHome, 96)
+welcome.BackgroundColor3 = Color3.fromRGB(57, 45, 78)
+local welcomeAccent = frame(welcome, 0, 0, 4, 96, VIOLET, 3)
+label(welcome, "WELCOME BACK", 18, 10, 350, 17, 10, MUTED)
+label(welcome, player.DisplayName, 18, 29, 350, 31, 23, TEXT)
+label(welcome, "Your Gravital workspace is ready.", 18, 65, 350, 16, 11, MUTED)
 local versionTag = make("TextLabel", {
 	AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
 	Size = UDim2.fromOffset(54, 22), BackgroundColor3 = Color3.fromRGB(107, 89, 133),
@@ -510,12 +534,12 @@ action(tabConfig, "Hub Size: 100%", function(b)
 end)
 
 -- Ping and FPS
-local hud = frame(gui, 0, 0, 118, 22, Color3.fromRGB(82, 72, 99), 7)
+local hud = frame(gui, 0, 0, 132, 26, Color3.fromRGB(43, 36, 58), 8)
 hud.AnchorPoint = Vector2.new(0.5, 0.5)
-hud.Position = UDim2.new(1, -64, 0, 18)
+hud.Position = UDim2.new(1, -74, 0, 22)
 hud.Active = true
 hud.BackgroundTransparency = 0.25
-local hudText = label(hud, "-- FPS  -- ms", 0, 0, 118, 22, 11, TEXT, Enum.TextXAlignment.Center)
+local hudText = label(hud, "-- FPS  /  -- ms", 0, 0, 132, 26, 11, TEXT, Enum.TextXAlignment.Center)
 local frames, elapsed, session = 0, 0, 0
 
 -- Settings
@@ -715,7 +739,7 @@ local flying, flySpeed = false, 60
 local flyObjects = {}
 local goUp, goDown = false, false
 
-local flyWindow = frame(gui, 0, 0, 200, 182, Color3.fromRGB(65, 57, 79), 14)
+local flyWindow = frame(gui, 0, 0, 220, 190, Color3.fromRGB(37, 32, 49), 14)
 flyWindow.BackgroundTransparency = 0.12
 flyWindow.AnchorPoint = Vector2.new(0.5, 0.5)
 flyWindow.Position = UDim2.new(1, -116, 0.45, 0)
@@ -723,11 +747,11 @@ flyWindow.Active = true
 flyWindow.Visible = false
 stroke(flyWindow, VIOLET)
 local flyScale = make("UIScale", {}, flyWindow)
-local flyHeader = frame(flyWindow, 0, 0, 200, 38, Color3.fromRGB(86, 73, 104), 14)
+local flyHeader = frame(flyWindow, 0, 0, 220, 40, Color3.fromRGB(60, 46, 82), 14)
 flyHeader.BackgroundTransparency = 0
 flyHeader.Active = true
-label(flyHeader, "FLIGHT CONTROLS", 12, 0, 145, 38, 11, TEXT)
-local flyClose = button(flyHeader, "X", 166, 6, 26, 24)
+label(flyHeader, "FLIGHT CONTROLS", 14, 0, 155, 40, 11, TEXT)
+local flyClose = button(flyHeader, "X", 186, 7, 26, 24)
 local flyButton = button(flyWindow, "Fly: OFF", 10, 40, 180, 34)
 local minus = button(flyWindow, "-", 10, 82, 40, 32)
 local speedBox = make("TextBox", {Position = UDim2.fromOffset(56, 82), Size = UDim2.fromOffset(88, 32),
